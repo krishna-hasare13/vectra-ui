@@ -1,0 +1,12 @@
+# Ensure consistent LF line endings across all platforms
+* text=auto eol=lf
+
+# Explicit binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg text eol=lf
+*.woff text
+*.woff2 text

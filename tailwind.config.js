@@ -1,0 +1,82 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: ["class"],
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        charcoal: {
+          DEFAULT: "#111417",
+          50: "#F6F7F8",
+          100: "#EAEBED",
+          200: "#D3D5D9",
+          300: "#B0B4BA",
+          400: "#7A818C",
+          500: "#4B515D",
+          600: "#323741",
+          700: "#22262E",
+          800: "#181B21",
+          900: "#111417",
+          950: "#0B0D0F",
+        },
+        canvas: "#F8F8F8",
+        surface: "#FFFFFF",
+        navy: {
+          DEFAULT: "#102A56",
+          50: "#EEF3FA",
+          100: "#D8E3F3",
+          200: "#B2C7E7",
+          300: "#86A6D7",
+          400: "#5A84C4",
+          500: "#3664A9",
+          600: "#244B88",
+          700: "#18396E",
+          800: "#102A56",
+          900: "#0B1D3D",
+        },
+        border: {
+          DEFAULT: "#E2E4E8",
+          subtle: "#ECEEF2",
+          strong: "#CFD3D9",
+        },
+        text: {
+          primary: "#111417",
+          secondary: "#475569",
+          muted: "#64748B",
+        },
+        warehouse: {
+          free: "#E8F3E9",
+          freeText: "#1B5E20",
+          freeBorder: "#C8E6C9",
+          occupied: "#FCE8E8",
+          occupiedText: "#B71C1C",
+          occupiedBorder: "#FFCDD2",
+          transfer: "#ECEEF2",
+          transferText: "#2C3440",
+          transferBorder: "#D3D7DF",
+        },
+      },
+      fontFamily: {
+        display: ["Space Grotesk Variable", "Space Grotesk", "sans-serif"],
+        body: ["Manrope Variable", "Manrope", "sans-serif"],
+        mono: ["IBM Plex Mono", "monospace"],
+      },
+      borderRadius: {
+        sm: "6px",
+        DEFAULT: "8px",
+        md: "8px",
+        lg: "10px",
+        xl: "12px",
+      },
+      boxShadow: {
+        subtle: "0 1px 2px 0 rgba(17, 20, 23, 0.05)",
+        card: "0 1px 3px 0 rgba(17, 20, 23, 0.06), 0 1px 2px -1px rgba(17, 20, 23, 0.06)",
+        dropdown: "0 4px 12px 0 rgba(17, 20, 23, 0.10)",
+      },
+    },
+  },
+  plugins: [],
+}
