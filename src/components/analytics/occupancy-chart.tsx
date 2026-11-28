@@ -38,19 +38,19 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label })
         <div className="font-mono font-semibold text-charcoal border-b border-border pb-1">
           {label} (IST)
         </div>
-        <div className="flex items-center justify-between gap-3 text-emerald-700">
+        <div className="flex items-center justify-between gap-3 text-navy">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-[#102A56] inline-block" />
             Occupied:
           </span>
-          <span className="font-mono font-bold">{occupied} / 24</span>
+          <span className="font-mono font-bold">{occupied} / {total || 24}</span>
         </div>
         <div className="flex items-center justify-between gap-3 text-charcoal-400">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-slate-300 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-[#CBD5E1] inline-block" />
             Free:
           </span>
-          <span className="font-mono font-bold">{free} / 24</span>
+          <span className="font-mono font-bold">{free} / {total || 24}</span>
         </div>
         <div className="flex items-center justify-between gap-3 text-navy font-semibold pt-1 border-t border-border/60">
           <span>Utilization:</span>
@@ -116,13 +116,13 @@ export const OccupancyChart: React.FC<OccupancyChartProps> = ({ data, compact = 
           <Bar
             dataKey="Occupied Slots"
             stackId="storage"
-            fill="#0F766E"
+            fill="#102A56"
             radius={[0, 0, 0, 0]}
           />
           <Bar
             dataKey="Free Slots"
             stackId="storage"
-            fill="#E2E8F0"
+            fill="#CBD5E1"
             radius={[4, 4, 0, 0]}
           />
         </BarChart>

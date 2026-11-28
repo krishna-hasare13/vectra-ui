@@ -34,9 +34,8 @@ export const InventoryPage: React.FC = () => {
 
   const pallets = useMemo(() => palletsQuery.data ?? [], [palletsQuery.data]);
 
-  // Filter & Search State
+  // Search State
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'STORED' | 'UNLOADED'>('ALL');
 
   // Inspection & Unload Modal State
   const [inspectedPallet, setInspectedPallet] = useState<Pallet | null>(null);
@@ -49,16 +48,11 @@ export const InventoryPage: React.FC = () => {
     quantity: number;
   } | null>(null);
 
-  // Client-Side Multi-field Search and Filter
+  // Client-Side Multi-field Search over active pallets
   const filteredPallets = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
+    if (!q) return pallets;
     return pallets.filter((pallet) => {
-      // 1. Storage Status Filter
-      if (statusFilter === 'STORED' && !pallet.location) return false;
-      if (statusFilter === 'UNLOADED' && pallet.location) return false;
-
-      // 2. Search Text
-      if (!q) return true;
       const numMatch = pallet.pallet_number?.toLowerCase().includes(q);
       const barcodeMatch = pallet.barcode?.toLowerCase().includes(q);
       const productMatch = pallet.product_name?.toLowerCase().includes(q);
@@ -66,7 +60,7 @@ export const InventoryPage: React.FC = () => {
 
       return numMatch || barcodeMatch || productMatch || locMatch;
     });
-  }, [pallets, searchQuery, statusFilter]);
+  }, [pallets, searchQuery]);
 
   // Handle Unload Trigger
   const handleOpenUnload = (pallet: Pallet) => {
@@ -132,41 +126,11 @@ export const InventoryPage: React.FC = () => {
           )}
         </div>
 
-        {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 bg-canvas p-1 rounded-lg border border-border text-xs font-medium">
-          <button
-            onClick={() => setStatusFilter('ALL')}
-            className={cn(
-              'px-3 py-1.5 rounded-md transition-colors',
-              statusFilter === 'ALL'
-                ? 'bg-surface text-charcoal font-semibold shadow-xs'
-                : 'text-text-secondary hover:text-charcoal'
-            )}
-          >
-            All Pallets ({pallets.length})
-          </button>
-          <button
-            onClick={() => setStatusFilter('STORED')}
-            className={cn(
-              'px-3 py-1.5 rounded-md transition-colors',
-              statusFilter === 'STORED'
-                ? 'bg-surface text-emerald-800 font-semibold shadow-xs'
-                : 'text-text-secondary hover:text-charcoal'
-            )}
-          >
-            In Storage ({pallets.filter((p) => p.location).length})
-          </button>
-          <button
-            onClick={() => setStatusFilter('UNLOADED')}
-            className={cn(
-              'px-3 py-1.5 rounded-md transition-colors',
-              statusFilter === 'UNLOADED'
-                ? 'bg-surface text-charcoal font-semibold shadow-xs'
-                : 'text-text-secondary hover:text-charcoal'
-            )}
-          >
-            Unloaded ({pallets.filter((p) => !p.location).length})
-          </button>
+        {/* Active Inventory Count Badge */}
+        <div className="flex items-center gap-2 bg-canvas px-3.5 py-2 rounded-lg border border-border text-xs font-medium">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span className="text-text-secondary">Active Inventory:</span>
+          <span className="font-mono font-bold text-charcoal">{pallets.length} stored {pallets.length === 1 ? 'pallet' : 'pallets'}</span>
         </div>
       </div>
 

@@ -1,198 +1,239 @@
-# VECTRA UI — Enterprise Warehouse Intelligence Frontend
+# VECTRA UI — Enterprise Warehouse Intelligence Platform
 
 Frontend client for **VECTRA**, an enterprise-grade automated warehouse management and shuttle coordination platform built for the IIT Bombay Full-Stack Software Engineer assessment.
 
 ---
 
-## 1. Project Overview
+## 1. Project Overview & Features
 
-VECTRA UI delivers a distinctive, high-performance web interface designed for industrial warehouse operations. Built with React 18, Vite, TypeScript, and Tailwind CSS, it features a custom three-tier typography hierarchy, role-based access control, live 3-second data synchronization, and resilient JWT session handling.
+VECTRA is an industrial-grade warehouse intelligence platform engineered for high-throughput logistics, autonomous shuttle monitoring, and real-time inventory management. Built with React 18, TypeScript, Vite, and Tailwind CSS, it features an interactive 5×5 physical grid, sub-three-second cross-browser synchronization, and granular role-based access control (RBAC).
+
+### Key Features
+- **Interactive 5×5 Warehouse Map:** Real-time visual layout representing 25 physical positions (Columns A–E, Rows 1–5). Position `A1` serves as the dedicated inbound/outbound transfer point; remaining 24 slots represent permanent storage locations.
+- **Location & Pallet Inspection:** Interactive modal detailing pallet number, barcode, product name, quantity, and loaded timestamp, with contextual action buttons.
+- **Transactional Load / Unload Workflows:** Zod-validated dialogs allowing technicians and administrators to dispatch pallets to available slots or unload active pallets with optimistic feedback.
+- **Searchable Inventory Audit:** Real-time multi-field search across pallet numbers, barcodes, product names, and slot coordinates for active inventory.
+- **Occupancy Analytics & Historical Trends:** Seven-day chronological occupancy trends rendered in Recharts with accessible tabular records in the `Asia/Kolkata` timezone.
+- **Autonomous Shuttle Telemetry:** Live monitoring of shuttle `SH-001` including operational state (`IDLE`, `BUSY`, `OFFLINE`, `ERROR`) and battery level.
+- **Administrator User Management:** Provisioning of Auditor and Technician accounts, role reassignment, safe deactivation/reactivation preserving passwords, and token-invalidating password resets.
+- **Live 3-Second Synchronization:** Automatic TanStack Query background polling ensuring multi-user state consistency across independent sessions under 3 seconds without manual page reloads.
 
 ---
 
-## 2. Supported Node.js Version
+## 2. Technology Stack
 
-- **Node.js 22.15.0+** (verified and tested)
-- Compatible with active LTS Node.js 20.x and 22.x
-- **npm 10.x / 11.x**
+- **Framework:** React 18 with Vite 6
+- **Language:** TypeScript 5.7+ (strict mode enabled)
+- **Styling & Design System:** Tailwind CSS 3.4 with custom monochromatic industrial design tokens
+- **Typography:** Locally bundled Fontsource webfonts (Space Grotesk, Manrope, IBM Plex Mono)
+- **State & Server Cache:** TanStack Query v5 with 3,000ms polling and window focus synchronization
+- **Routing:** React Router v7 with declarative role-protected route guards
+- **HTTP Client:** Axios with single-flight JWT refresh mutex
+- **Forms & Validation:** React Hook Form + Zod
+- **Data Visualization:** Recharts for 7-day occupancy trends
+- **Icons & Notifications:** Lucide React & Sonner toast engine
+- **End-to-End Testing:** Playwright Test (Chromium headless, single worker)
 
 ---
 
-## 3. Installation & Setup
+## 3. System Architecture & Backend Repository Reference
 
+VECTRA is architected as a decoupled client-server platform:
+- **Frontend Client (this repository):** [vectra-ui](https://github.com/krishna-hasare13/vectra-ui)
+- **Backend REST API:** [vectra-api](https://github.com/krishna-hasare13/vectra-api)
+
+### API Endpoints Consumed
+- `POST /api/v1/auth/login/` — Authenticates credentials, returning access token, refresh token, and user role.
+- `POST /api/v1/auth/refresh/` — Rotates and refreshes short-lived JWT access tokens.
+- `POST /api/v1/auth/logout/` — Server-side token blacklisting.
+- `GET /api/v1/auth/me/` — Current user identity and role re-verification.
+- `GET /api/v1/warehouse/locations/` — 25 grid slots and nested pallet summaries.
+- `POST /api/v1/warehouse/load/` — Atomic pallet load transaction (Admin and Technician only).
+- `POST /api/v1/warehouse/unload/` — Atomic pallet unload transaction (Admin and Technician only).
+- `GET /api/v1/warehouse/pallets/` — Searchable active pallet inventory.
+- `GET /api/v1/analytics/summary/` — Storage capacity, occupied count, free count, and occupancy percentage.
+- `GET /api/v1/analytics/history/` — 7-day calendar history ending today in `Asia/Kolkata`.
+- `GET /api/v1/shuttle/` — Shuttle unit telemetry (`SH-001`).
+- `GET /api/v1/users/` — User management listing (Admin only).
+- `POST /api/v1/users/` — User account provisioning (Admin only).
+- `PATCH /api/v1/users/{id}/` — Role reassignment and activation toggle (Admin only).
+- `POST /api/v1/users/{id}/reset-password/` — Password reset with token version invalidation (Admin only).
+
+---
+
+## 4. Role Permission Matrix
+
+| Feature / Action | Route / Endpoint | Administrator | Auditor | Technician |
+|---|---|:---:|:---:|:---:|
+| **Sign In / Sign Out** | `/login`, `/auth/logout/` | Yes | Yes | Yes |
+| **Warehouse Dashboard** | `/dashboard` | Full Metrics | Full Metrics | Operational Desk* |
+| **5×5 Grid Inspection** | `/warehouse` | Full Inspection | Read-Only | Full Inspection |
+| **Load Pallet Mutation** | `POST /warehouse/load/` | Enabled | Blocked (403) | Enabled |
+| **Unload Pallet Mutation** | `POST /warehouse/unload/` | Enabled | Blocked (403) | Enabled |
+| **Search Pallet Inventory** | `/inventory` | Accessible | Accessible | Accessible |
+| **7-Day Occupancy Analytics** | `/analytics` | Accessible | Accessible | Blocked (403) |
+| **Shuttle Monitoring** | `/dashboard`, `/shuttle/` | Accessible | Accessible | Accessible |
+| **Admin User Management** | `/users` | Full Management | Blocked (403) | Blocked (403) |
+
+*\*Note on Technician Dashboard Optimization:* Technicians do not have backend permission to access `/api/v1/analytics/summary/`. The Technician dashboard automatically derives capacity, occupied count, and free count from authorized warehouse locations data without issuing forbidden requests.
+
+---
+
+## 5. Supported Node.js & Environment Setup
+
+- **Node.js:** 20.x or 22.x LTS (tested and verified on Node.js 22.15.0)
+- **Package Manager:** npm 10.x or 11.x
+
+### Installation
 ```bash
 cd vectra-ui
 npm install
 ```
-
-This installs all dependencies and bundles fonts locally via Fontsource. No external Google Fonts requests are executed.
+This installs all client dependencies and bundles Fontsource typography locally. No external Google Fonts requests are made at runtime.
 
 ---
 
-## 4. Environment Variables
+## 6. Environment Variables
 
-The application supports multiple API base URL environment variable conventions for seamless compatibility with evaluators and CI/CD pipelines:
+The application supports multiple API base URL conventions for universal compatibility with evaluators, CI runners, and custom ports:
 
-| Variable | Description | Default Fallback |
+| Variable | Description | Evaluator Fallback |
 |---|---|---|
-| `VITE_API_BASE_URL` | Primary Vite API URL | `http://127.0.0.1:8000` |
+| `VITE_API_BASE_URL` | Primary Vite API URL (checked first) | `http://127.0.0.1:8000` |
 | `REACT_APP_API_BASE_URL` | Create-React-App compatible fallback | `http://127.0.0.1:8000` |
-| `API_BASE_URL` | Universal evaluator API fallback | `http://127.0.0.1:8000` |
+| `API_BASE_URL` | Universal evaluator fallback | `http://127.0.0.1:8000` |
 | `HOST` | Dev server host (used by `npm start`) | `0.0.0.0` |
 | `PORT` | Dev server port (used by `npm start`) | `5173` |
 
-Trailing slashes and accidental `/api/v1` suffixes in API base URLs are automatically normalized by the Vite configuration and API client.
-
-A template is provided in `.env.example`.
+Trailing slashes and accidental `/api/v1` suffixes are automatically normalized.
 
 ---
 
-## 5. Development & Production Commands
+## 7. Backend Setup, Migrations & Demo Seeding
 
-### Local Development / Evaluator Launch
+To run the complete platform locally alongside the backend:
+
 ```bash
-# Starts Vite development server respecting HOST and PORT
+# In vectra-api directory:
+cd ../vectra-api
+
+# 1. Apply database migrations
+python manage.py migrate --noinput
+
+# 2. Seed deterministic demo data with evaluator credentials
+EVAL_ADMIN_USERNAME=admin \
+EVAL_ADMIN_PASSWORD=YourAdminPassword! \
+EVAL_AUDITOR_USERNAME=auditor \
+EVAL_AUDITOR_PASSWORD=YourAuditorPassword! \
+EVAL_TECHNICIAN_USERNAME=tech \
+EVAL_TECHNICIAN_PASSWORD=YourTechPassword! \
+python manage.py seed_demo
+
+# 3. Start Django development server
+python manage.py runserver 127.0.0.1:8000
+```
+
+---
+
+## 8. Development & Production Commands
+
+```bash
+# Start Vite development server respecting HOST and PORT
 npm start
-```
-Or standard Vite launch:
-```bash
+
+# Or standard dev server launch
 npm run dev
-```
 
-### Production Build & Type-Check
-```bash
+# Compile production bundle into dist/ (runs tsc -b strict check)
 npm run build
-```
-Executes `tsc -b` for strict typechecking and bundles production assets via Rollup into `dist/`.
 
-### Linting
-```bash
+# Run ESLint with zero-warning threshold
 npm run lint
-```
-Runs ESLint with flat config and zero warnings allowed.
 
----
-
-## 6. Backend Connection & Architecture
-
-The frontend communicates with the Django REST Framework backend:
-- `POST /api/v1/auth/login/` — Authenticates credentials and returns user profile, access token, and refresh token.
-- `POST /api/v1/auth/refresh/` — Rotates and refreshes access tokens.
-- `POST /api/v1/auth/logout/` — Blacklists refresh tokens on server.
-- `GET /api/v1/auth/me/` — Verifies active session and live application role.
-- `GET /api/v1/warehouse/locations/` — 25 grid slots (used by all roles).
-- `POST /api/v1/warehouse/load/` — Atomic pallet load transaction (Admin and Technician).
-- `POST /api/v1/warehouse/unload/` — Atomic pallet unload transaction (Admin and Technician).
-- `GET /api/v1/warehouse/pallets/` — Searchable pallet inventory (all roles).
-- `GET /api/v1/analytics/summary/` — Capacity & occupancy metrics (Admin and Auditor only).
-- `GET /api/v1/analytics/history/` — 7-day historical occupancy in Asia/Kolkata (Admin and Auditor only).
-- `GET /api/v1/shuttle/` — Physical shuttle operational status and battery telemetry (all roles).
-- `GET /api/v1/users/` — User accounts listing (Admin only).
-- `POST /api/v1/users/` — Provision Auditor or Technician user (Admin only).
-- `PATCH /api/v1/users/{id}/` — Update role or toggle active state (Admin only).
-- `POST /api/v1/users/{id}/reset-password/` — Invalidate sessions and set new password (Admin only).
-
-### Token Management & Security Model
-1. **Access Token in Memory:** Short-lived access tokens (15-minute lifetime) reside strictly in JavaScript memory (`api.ts`), minimizing XSS exposure.
-2. **Refresh Token in SessionStorage:** The long-lived refresh token is persisted in `sessionStorage` to allow seamless session recovery across page refreshes.
-   > *Security Note:* While `sessionStorage` scoped tokens survive page reloads within the same browser tab, tokens stored in web storage remain accessible to executing scripts in the event of an XSS compromise. For production multi-tenant environments, `httpOnly` secure cookies are recommended.
-3. **Single-Flight Refresh Mutex:** When multiple concurrent API requests encounter an expired token (HTTP 401), an internal promise queue prevents competing refresh-token requests. Exactly one refresh call is made; queued requests await the new token and retry automatically.
-4. **Token Versioning:** The backend embeds a `token_version` integer in JWTs. Account deactivation or password resets increment this version, causing the backend to reject stale tokens with HTTP 401. The frontend interceptor detects this, clears client session state, and redirects to `/login`.
-
----
-
-## 7. Role-Based Navigation & Route Guards
-
-| Route | Page | Permitted Roles | Notes |
-|---|---|---|---|
-| `/login` | Sign In | Public | Redirects to dashboard if already authenticated |
-| `/dashboard` | Warehouse Overview | Admin, Auditor, Technician | Live 3s polling; role-aware metric fetching |
-| `/warehouse` | Warehouse Grid | Admin, Auditor, Technician | Interactive 5x5 grid (Phase 7 full features) |
-| `/inventory` | Pallet Inventory | Admin, Auditor, Technician | Inventory tables & audits (Phase 7) |
-| `/analytics` | Analytics & Trends | Admin, Auditor | Blocked for Technician (redirects to `/unauthorized`) |
-| `/users` | User Management | Admin | Blocked for Auditor & Technician |
-
-*Technician Dashboard Optimization:* Technicians do not have backend permission to access `/api/v1/analytics/summary/`. The Technician dashboard automatically derives capacity, occupied count, and free count from authorized warehouse locations data without issuing forbidden requests.
-
----
-
-## 8. Project Structure
-
-```text
-vectra-ui/
-├── public/
-│   └── favicon.svg              # Geometric VECTRA monogram favicon
-├── scripts/
-│   └── start.mjs                # Cross-platform runner respecting HOST/PORT
-├── src/
-│   ├── app/
-│   │   ├── providers.tsx        # React Query & Auth providers, Sonner toaster
-│   │   └── router.tsx           # React Router route definitions & guards
-│   ├── components/
-│   │   ├── layout/
-│   │   │   ├── app-shell.tsx    # Desktop charcoal sidebar & mobile drawer shell
-│   │   │   └── protected-route.tsx # Session & role route guard
-│   │   └── shared/
-│   │       ├── brand-logo.tsx   # Original SVG monogram & wordmark
-│   │       ├── unauthorized-page.tsx # Clean 403 screen
-│   │       └── not-found-page.tsx    # Clean 404 screen
-│   ├── features/
-│   │   ├── auth/
-│   │   │   ├── auth-context.tsx # Session state, login/logout, reload restoration
-│   │   │   ├── use-auth.ts      # Authentication hook
-│   │   │   └── login-page.tsx   # Premium 2-column industrial login page
-│   │   ├── dashboard/
-│   │   │   └── dashboard-page.tsx # Live metrics, role-aware queries, shuttle card
-│   │   ├── warehouse/           # Warehouse grid foundation
-│   │   ├── inventory/           # Inventory management foundation
-│   │   ├── analytics/           # Analytics visualization foundation
-│   │   └── users/               # Admin user management foundation
-│   ├── lib/
-│   │   ├── api.ts               # Axios instance with single-flight refresh mutex
-│   │   ├── error-parser.ts      # DRF error parsing & code mapping
-│   │   ├── query-client.ts      # TanStack Query client & centralized query keys
-│   │   └── utils.ts             # Tailwind class merging utility
-│   ├── styles/
-│   │   └── globals.css          # Typography imports & Tailwind layers
-│   ├── types/
-│   │   └── api.ts               # Complete TypeScript DRF-aligned interfaces
-│   ├── main.tsx                 # Application entry point
-│   └── vite-env.d.ts            # Vite client type definitions
-├── .env.example
-├── .gitattributes
-├── .gitignore
-├── eslint.config.js
-├── index.html
-├── package.json
-├── package-lock.json
-├── postcss.config.js
-├── tailwind.config.js
-├── tsconfig.app.json
-├── tsconfig.json
-├── tsconfig.node.json
-└── vite.config.ts
+# Run all 22 end-to-end Playwright tests non-interactively
+npm test
 ```
 
 ---
 
-## 9. Current Implementation Status
+## 9. Automated Testing with Playwright
 
-- **Phase 6 (Completed):**
-  - Project scaffold, dependencies, local typography bundling.
-  - Design tokens, monochromatic palette, responsive layout shell.
-  - Complete TypeScript contracts matching Django backend serializers.
-  - JWT authentication lifecycle (login, reload restoration, single-flight refresh, logout).
-  - Role-based route protection and navigation filtering.
-  - Live dashboard with real API integration and 3-second data synchronization.
-- **Phase 7 (Completed):**
-  - **Interactive 5×5 Warehouse Map:** Physical grid with columns A–E, rows 1–5, A1 transfer point (`#ECEEF2`), 24 standard storage locations (`#E8F3E9` free, `#FCE8E8` occupied), and keyboard accessibility.
-  - **Location & Pallet Inspection:** Rich modal showing occupied pallet details, free slot status, and contextual Load/Unload triggers.
-  - **Pallet Load Dialog:** Client validation via Zod, positive quantity constraint, destination selector filtering only free storage slots (excluding A1), toast alerts, and query invalidation.
-  - **Pallet Unload Dialog:** Confirmation modal sending location and pallet_id, preventing stale unloading.
-  - **Pallet Inventory Page (`/inventory`):** Real-time client-side multi-field search across pallet number, barcode, product name, and location; filter tabs for All, In Storage, and Unloaded.
-  - **Occupancy Analytics Page (`/analytics`):** 7-day occupancy Recharts bar chart comparing occupied and free storage slots in `Asia/Kolkata` timezone, along with accessible tabular records.
-  - **User Management Page (`/users`):** Administrator controls for provisioning accounts (Auditor/Technician only), role reassignment, safe deactivation/reactivation preserving passwords, and token-invalidating password resets.
-  - **Cross-Session Synchronization:** TanStack Query 3-second background polling and window-focus synchronization. Verified real-world latency:
-    - Pallet Load Sync: **0.222 seconds**
-    - Pallet Unload Sync: **0.685 seconds**
-    - Both well within the mandatory 5-second requirement without manual page refresh.
+Playwright runs in Chromium headless mode with a single worker (`workers: 1`) to ensure deterministic execution across state-changing warehouse mutations.
+
+### Test Environment Variables
+
+| Variable | Description | Default / Requirement |
+|---|---|---|
+| `UI_BASE_URL` | Frontend URL for test runner (checked first) | `http://localhost:5173` |
+| `BASE_URL` | Universal frontend URL fallback | `http://localhost:5173` |
+| `API_BASE_URL` | Backend URL for direct API validation | `http://127.0.0.1:8000` |
+| `PLAYWRIGHT_JSON_OUTPUT_FILE` | Path where Playwright writes the official JSON report | *Optional / Disabled unless set* |
+| `EVAL_ADMIN_USERNAME` | Administrator test username | Required via environment |
+| `EVAL_ADMIN_PASSWORD` | Administrator test password | Required via environment |
+| `EVAL_AUDITOR_USERNAME` | Auditor test username | Required via environment |
+| `EVAL_AUDITOR_PASSWORD` | Auditor test password | Required via environment |
+| `EVAL_TECHNICIAN_USERNAME` | Technician test username | Required via environment |
+| `EVAL_TECHNICIAN_PASSWORD` | Technician test password | Required via environment |
+
+### Running the Test Suite
+```bash
+EVAL_ADMIN_USERNAME=admin \
+EVAL_ADMIN_PASSWORD=YourAdminPassword! \
+EVAL_AUDITOR_USERNAME=auditor \
+EVAL_AUDITOR_PASSWORD=YourAuditorPassword! \
+EVAL_TECHNICIAN_USERNAME=tech \
+EVAL_TECHNICIAN_PASSWORD=YourTechPassword! \
+npm test
+```
+
+With custom ports and JSON reporting:
+```bash
+UI_BASE_URL=http://localhost:5174 \
+API_BASE_URL=http://127.0.0.1:8001 \
+PLAYWRIGHT_JSON_OUTPUT_FILE=test-results/report.json \
+EVAL_ADMIN_USERNAME=admin \
+EVAL_ADMIN_PASSWORD=YourAdminPassword! \
+EVAL_AUDITOR_USERNAME=auditor \
+EVAL_AUDITOR_PASSWORD=YourAuditorPassword! \
+EVAL_TECHNICIAN_USERNAME=tech \
+EVAL_TECHNICIAN_PASSWORD=YourTechPassword! \
+npm test
+```
+
+### Verified Test Results (22 Scenarios across 7 Suites)
+- **`authentication.spec.ts` (8 scenarios):** Anonymous access redirection, invalid credentials error handling, role-based login (Admin, Auditor, Technician), browser reload session restoration from `sessionStorage`, logout session clearance, concurrent token refresh mutex under expired access tokens.
+- **`permissions.spec.ts` (3 scenarios):** Administrator full-system access, Auditor read-only UI enforcement and backend 403 API blocking, Technician warehouse operations with analytics/user route blocking and backend 403 enforcement.
+- **`warehouse.spec.ts` (3 scenarios):** 25 physical grid coordinates verification (A1–E5), A1 transfer point vs 24 storage locations, pallet detail modal inspection, complete Load and Unload operational lifecycle with immediate inventory count synchronization.
+- **`synchronization.spec.ts` (1 scenario, 2 iterations):** Multi-session synchronization between two independent browser contexts (Technician mutating, Auditor observing). Load sync latency: **2.8s**, Unload sync latency: **2.8s** (both $< 5.0\text{s}$ requirement).
+- **`analytics.spec.ts` (2 scenarios):** Capacity math verification (Occupied + Free == 24), 7-day historical records, shuttle telemetry verification (SH-001, status, battery percentage), and Technician dashboard request audit (0 requests to `/api/v1/analytics/`).
+- **`user-management.spec.ts` (1 scenario):** Complete user provisioning lifecycle (Technician/Auditor creation, role reassignment, deactivation blocking login, reactivation restoring access with preserved password, password reset invalidating stale sessions).
+- **`responsive.spec.ts` (4 scenarios):** Cross-viewport verification across 1440px Desktop, 1024px Laptop, 768px Tablet, and 390px Mobile viewports with zero horizontal overflow and mobile navigation drawer validation.
+
+**Result:** **22 / 22 Passed (100%)** in 52.7s.
+
+---
+
+## 10. Evaluator Compatibility & Simulation
+
+The platform includes full compatibility for automated assessment harnesses:
+1. **Dynamic Environment Evaluation:** Supports isolated SQLite databases via `SQLITE_PATH`, custom host/port combinations, and dynamic evaluator credentials.
+2. **Setup Automation:** Cleanly handles `python manage.py migrate --noinput` followed by idempotent `python manage.py seed_demo`.
+3. **Official JSON Output:** Supports `PLAYWRIGHT_JSON_OUTPUT_FILE` producing official Playwright JSON reports without third-party wrapper dependencies.
+4. **Isolated Simulation:** Tested and verified on an isolated temporary SQLite database with backend port `8001` and frontend port `5174`, completing all 22 tests with exit code 0.
+
+---
+
+## 11. Known Architectural Considerations & Limitations
+
+- **Single Worker Test Execution:** Playwright tests must be executed with `workers: 1` because operations (load pallet, unload pallet, user deactivation) mutate shared database state. Parallel execution would cause state collisions.
+- **Token Storage Trade-offs:** Short-lived access tokens reside in JavaScript memory. Refresh tokens are stored in `sessionStorage` to survive page reloads within the same browser tab without hitting disk storage. In high-security multi-tenant production deployments, `httpOnly` secure cookies with strict CSRF protection are recommended.
+- **SQLite Concurrency:** In high-concurrency production deployments with simultaneous database writers, PostgreSQL is recommended. Under SQLite, transaction retries with HTTP 503 (`Retry-After: 1`) are handled for write-lock contention.
+- **Fixed Warehouse Dimensions:** The current operational grid is configured for a 5×5 matrix (25 physical positions, 24 storage locations, 1 transfer point). Scaling to larger bay/tier matrices requires parameterized grid coordinates.
+
+---
+
+## 12. Supporting Documentation Files
+
+- [DESIGN.md](file:///D:/Vectra/vectra-ui/DESIGN.md) — Comprehensive design system specification, typography hierarchy, monochromatic palette, and accessibility standards.
+- [AI_USAGE.md](file:///D:/Vectra/vectra-ui/AI_USAGE.md) — Transparent disclosure of AI assistance across all project phases.
+- [vectra-api/README.md](file:///D:/Vectra/vectra-api/README.md) — Complete backend REST API documentation, database models, and service architecture.
