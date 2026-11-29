@@ -14,7 +14,8 @@ export const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000,
+  // 45s timeout accommodates Render / Neon free tier cold-start awakenings
+  timeout: 45000,
 });
 
 /**

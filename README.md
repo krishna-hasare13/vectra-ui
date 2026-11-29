@@ -237,3 +237,66 @@ The platform includes full compatibility for automated assessment harnesses:
 - [DESIGN.md](file:///D:/Vectra/vectra-ui/DESIGN.md) — Comprehensive design system specification, typography hierarchy, monochromatic palette, and accessibility standards.
 - [AI_USAGE.md](file:///D:/Vectra/vectra-ui/AI_USAGE.md) — Transparent disclosure of AI assistance across all project phases.
 - [vectra-api/README.md](file:///D:/Vectra/vectra-api/README.md) — Complete backend REST API documentation, database models, and service architecture.
+
+---
+
+## 13. Production Deployment (Vercel, Render & Neon)
+
+VECTRA is prepared for zero-cost, enterprise-grade public deployment across top-tier cloud platforms:
+- **Frontend Hosting:** Vercel (Hobby Free Tier)
+- **Backend API Hosting:** Render Web Service (Free Tier)
+- **Database Engine:** Neon Serverless PostgreSQL (Free Tier)
+
+### 13.1 Production Architecture & Configuration
+
+```
+[ Browser / Client ]
+        │
+        ├─ HTTPS ──> [ Vercel Edge CDN ] ────> Static SPA Assets (React, Vite, Fonts)
+        │
+        └─ HTTPS ──> [ Render Proxy (TLS) ] ─> [ Gunicorn / WhiteNoise ] ─> [ Django REST Framework ]
+                                                                                   │
+                                                                   SSL / TLS (sslmode=require)
+                                                                                   ▼
+                                                                     [ Neon Serverless PostgreSQL ]
+```
+
+1. **SPA Client Routing (`vercel.json`):**
+   React Router v7 client-side routes (`/dashboard`, `/warehouse`, `/inventory`, `/analytics`, `/users`) require fallback routing so deep links and hard page refreshes do not return HTTP 404. Configured in `vercel.json`:
+   ```json
+   {
+     "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+     "headers": [
+       {
+         "source": "/assets/(.*)",
+         "headers": [
+           { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+         ]
+       }
+     ]
+   }
+   ```
+2. **Production Build Guard (`vite.config.ts`):**
+   When building on Vercel (`VERCEL=1`), the build script validates that `VITE_API_BASE_URL` is explicitly defined, preventing silent localhost fallback in production builds.
+3. **Cold-Start Resilience & Free-Tier Optimization:**
+   - **Render Free Web Service** spins down after 15 minutes of inactivity; **Neon Serverless PostgreSQL** suspends compute after 5 minutes. Initial cold-starts can take 30–50 seconds.
+   - **Client Timeout:** Axios request timeout is tuned to 45,000ms (45 seconds) in `src/lib/api.ts`.
+   - **Informative Error Messages:** `parseAPIError` in `src/lib/error-parser.ts` detects cold-start timeouts and returns user-friendly explanations indicating the backend service is spinning up.
+   - **Session Preservation:** `auth-context.tsx` preserves user sessions during network or cold-start timeouts, strictly wiping `sessionStorage` tokens only upon an explicit HTTP 401 Unauthorized response from the backend.
+
+### 13.2 Step-by-Step Vercel Deployment Guide
+
+1. **Sign in to Vercel:** Navigate to [vercel.com](https://vercel.com) and log in with your GitHub account.
+2. **Import Repository:** Click **Add New...** > **Project**, select the `vectra-ui` repository, and click **Import**.
+3. **Configure Project Settings:**
+   - **Framework Preset:** Vite
+   - **Root Directory:** `./` (default)
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+   - **Install Command:** `npm install`
+4. **Configure Environment Variables:**
+   Under **Environment Variables**, add:
+   - `VITE_API_BASE_URL`: The HTTPS URL of your Render backend (e.g., `https://vectra-api.onrender.com`).
+5. **Deploy:** Click **Deploy**. Vercel will run `tsc -b`, build the production bundle, configure routing rewrites, and assign a production URL (e.g., `https://vectra-ui.vercel.app`).
+6. **Cross-Origin Configuration:** Ensure your Vercel production domain is added to `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` on the Render backend service.
+

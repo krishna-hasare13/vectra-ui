@@ -55,9 +55,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
           await fetchCurrentUser();
         }
-      } catch {
-        clearAuthSession();
-        if (mounted) setUser(null);
+      } catch (err: any) {
+        // Only invalidate stored session if the backend explicitly rejected the token (HTTP 401).
+        // Transient network errors, cold-start timeouts, or 502/503/504 gateway errors preserve the session.
+        const isAuthRejection = err?.response?.status === 401;
+        if (isAuthRejection) {
+          clearAuthSession();
+          if (mounted) setUser(null);
+        }
       } finally {
         if (mounted) setIsLoading(false);
       }

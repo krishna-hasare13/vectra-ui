@@ -21,8 +21,16 @@ export function parseAPIError(error: unknown): APIErrorDetail {
   if (status === 503) {
     return {
       status,
-      message: data?.detail || 'Warehouse database is temporarily busy. Please retry in a moment.',
-      code: 'DATABASE_LOCKED',
+      message: data?.detail || 'Warehouse service is temporarily busy or waking up. Please retry in a moment.',
+      code: 'SERVICE_UNAVAILABLE',
+    };
+  }
+
+  if (status === 502 || status === 504) {
+    return {
+      status,
+      message: 'VECTRA backend is initializing or waking up from idle mode (cold start). Please allow 30-60 seconds and retry.',
+      code: 'GATEWAY_TIMEOUT',
     };
   }
 
@@ -88,10 +96,18 @@ export function parseAPIError(error: unknown): APIErrorDetail {
     }
   }
 
+  if (axiosError.code === 'ECONNABORTED' || axiosError.message?.toLowerCase().includes('timeout')) {
+    return {
+      status: 0,
+      message: 'Connection timed out. The backend service may be waking up from cold sleep (Render / Neon free tier). Please retry in a few moments.',
+      code: 'TIMEOUT',
+    };
+  }
+
   if (axiosError.message === 'Network Error') {
     return {
       status: 0,
-      message: 'Unable to connect to VECTRA backend server. Please verify network or server status.',
+      message: 'Unable to connect to VECTRA backend server. If the service was idle, it may be completing a cold start. Please retry in a few moments.',
       code: 'NETWORK_ERROR',
     };
   }

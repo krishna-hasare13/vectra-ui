@@ -12,10 +12,20 @@ export default defineConfig(({ mode }) => {
     process.env.VITE_API_BASE_URL ||
     process.env.REACT_APP_API_BASE_URL ||
     process.env.API_BASE_URL ||
-    'http://127.0.0.1:8000';
+    '';
+
+  // Ensure production builds on Vercel never silently fallback to localhost
+  if (!rawApiUrl && process.env.VERCEL === '1') {
+    throw new Error(
+      '[VECTRA Build Error] VITE_API_BASE_URL must be configured in Vercel project environment variables. ' +
+      'Production deployment must not default to localhost.'
+    );
+  }
+
+  const effectiveApiUrl = rawApiUrl || 'http://127.0.0.1:8000';
 
   // Normalize: remove trailing slashes and any accidental /api/v1 suffix
-  let normalizedApiUrl = rawApiUrl.trim().replace(/\/+$/, '');
+  let normalizedApiUrl = effectiveApiUrl.trim().replace(/\/+$/, '');
   if (normalizedApiUrl.endsWith('/api/v1')) {
     normalizedApiUrl = normalizedApiUrl.slice(0, -7);
   }
