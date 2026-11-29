@@ -298,5 +298,6 @@ VECTRA is prepared for zero-cost, enterprise-grade public deployment across top-
    Under **Environment Variables**, add:
    - `VITE_API_BASE_URL`: The HTTPS URL of your Render backend (e.g., `https://vectra-api.onrender.com`).
 5. **Deploy:** Click **Deploy**. Vercel will run `tsc -b`, build the production bundle, configure routing rewrites, and assign a production URL (e.g., `https://vectra-ui.vercel.app`).
-6. **Cross-Origin Configuration:** Ensure your Vercel production domain is added to `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` on the Render backend service.
+6. **Cross-Origin Configuration:** Ensure your Vercel production domain is added to `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` on the Render backend service, and verify `DJANGO_ALLOWED_HOSTS` includes the exact assigned Render hostname.
+7. **Disable Initial Seeding:** Once the initial database seeding completes successfully, change `SEED_DEMO_ON_STARTUP` to `false` in Render environment variables.
 
