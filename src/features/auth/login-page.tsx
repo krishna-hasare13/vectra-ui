@@ -94,8 +94,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         {/* Bottom Technical Specifications */}
-        <div className="relative z-10 pt-6 border-t border-charcoal-800 flex items-center justify-between text-xs text-charcoal-400 font-mono">
-          <span>SPEC 5.2</span>
+        <div className="relative z-10 pt-6 border-t border-charcoal-800 flex items-center justify-end text-xs text-charcoal-400 font-mono">
           <span>SYSTEM ONLINE</span>
         </div>
       </div>
