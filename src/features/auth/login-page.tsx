@@ -81,7 +81,7 @@ export const LoginPage: React.FC = () => {
         <div className="relative z-10 my-12 md:my-auto space-y-4 max-w-md">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal-800 border border-charcoal-700 text-xs font-mono text-charcoal-300">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>ENTERPRISE WAREHOUSE OS</span>
+            <span>WAREHOUSE MANAGEMENT SYSTEM</span>
           </div>
 
           <h2 className="text-3xl md:text-4xl font-display font-semibold tracking-tight leading-tight text-white">
@@ -211,7 +211,7 @@ export const LoginPage: React.FC = () => {
           {/* Footer Notice */}
           <div className="pt-4 text-center">
             <p className="text-xs text-charcoal-400">
-              VECTRA Enterprise Platform &bull; Role-Based Authorization Enforced
+              VECTRA - Warehouse Management System &bull; Role-Based Authorization Enforced
             </p>
           </div>
         </div>

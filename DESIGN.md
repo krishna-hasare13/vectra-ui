@@ -4,7 +4,7 @@
 
 ## 1. Design Philosophy
 
-VECTRA is a warehouse intelligence and shuttle coordination platform targeting operational environments where data clarity and system state legibility are more important than decorative aesthetics. The interface avoids common dashboard conventions in favour of a focused, industrial visual language using high-contrast typography, monochromatic foundations, and semantic colour strictly limited to functional state indicators.
+VECTRA is a warehouse management and shuttle coordination platform targeting operational environments where data clarity and system state legibility are more important than decorative aesthetics. The interface avoids common dashboard conventions in favour of a focused, industrial visual language using high-contrast typography, monochromatic foundations, and semantic colour strictly limited to functional state indicators.
 
 ---
 

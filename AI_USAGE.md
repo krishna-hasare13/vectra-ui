@@ -1,6 +1,6 @@
 # VECTRA — AI Assistance Disclosure
 
-**Project:** VECTRA — Enterprise Warehouse Management System  
+**Project:** VECTRA - Warehouse Management System  
 **Assessment:** IIT Bombay Full-Stack Software Engineer Assessment  
 **Repository:** https://github.com/krishna-hasare13/vectra-ui (frontend), https://github.com/krishna-hasare13/vectra-api (backend)
 
